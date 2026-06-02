@@ -54,3 +54,7 @@ prisma/migrations/*
 # Build artifacts
 dist/
 build/
+.vercel
+
+# Claude Code
+.claude/
