@@ -1,0 +1,113 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom Font Variables — ByKeerah brand fonts */
+:root {
+  --font-sans: 'Inter', sans-serif;
+  --font-serif: 'Cormorant Garamond', serif;
+}
+
+/* Global Styles */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply text-luxury-dark bg-white;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  @apply font-serif;
+}
+
+/* Links */
+a {
+  @apply transition-colors duration-300;
+}
+
+/* Buttons */
+button {
+  @apply transition-all duration-300;
+}
+
+/* Inputs */
+input, textarea, select {
+  @apply transition-colors duration-300;
+}
+
+input:focus, textarea:focus, select:focus {
+  @apply ring-0;
+}
+
+/* Selection */
+::selection {
+  @apply bg-luxury-accent text-black;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  @apply w-2;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-gray-100;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-luxury-accent rounded-full hover:bg-opacity-80;
+}
+
+/* Utility Classes */
+.container-luxury {
+  @apply max-w-7xl mx-auto px-4 md:px-8;
+}
+
+.text-gradient {
+  @apply bg-gradient-to-r from-luxury-dark to-luxury-accent bg-clip-text text-transparent;
+}
+
+.card {
+  @apply bg-white rounded-lg shadow-sm border border-gray-200 p-6;
+}
+
+.card-hover {
+  @apply card hover:shadow-lg hover:border-luxury-accent transition-all duration-300;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.5s ease-out;
+}
+
+/* Responsive Typography */
+@media (max-width: 640px) {
+  h1 {
+    @apply text-3xl;
+  }
+  h2 {
+    @apply text-2xl;
+  }
+  h3 {
+    @apply text-xl;
+  }
+}
+
+/* Print Styles */
+@media print {
+  body {
+    @apply bg-white;
+  }
+}
