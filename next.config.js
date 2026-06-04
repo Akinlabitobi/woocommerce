@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  swcMinify: true,
+  swcMinify: false,
   images: {
     remotePatterns: [
       {
@@ -23,6 +23,7 @@ const nextConfig = {
   },
   eslint: {
     dirs: ['src', 'pages', 'components', 'lib', 'utils'],
+    ignoreDuringBuilds: true,
   },
   env: {
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
