@@ -9,6 +9,7 @@ const CATEGORIES = [
   { value: 'gilded-reign', label: 'GILDED REIGN' },
   { value: 'prom-evening', label: 'PROM & EVENING' },
   { value: 'midi', label: 'MIDI DRESSES' },
+  { value: 'mini', label: 'MINI DRESSES' },
   { value: 'bridal', label: 'BRIDAL' },
 ]
 
@@ -94,7 +95,7 @@ const ShopPage: React.FC = () => {
   const { products, loading } = useProductStore()
   const [selectedCategory, setSelectedCategory] = useState('')
   const [sortBy, setSortBy] = useState('featured')
-  const [maxPrice, setMaxPrice] = useState(300000)
+  const [maxPrice, setMaxPrice] = useState(3000)
   const [searchQuery, setSearchQuery] = useState('')
   const [filterOpen, setFilterOpen] = useState(false)
 
@@ -142,7 +143,11 @@ const ShopPage: React.FC = () => {
               {CATEGORIES.map((cat) => (
                 <button
                   key={cat.value}
-                  onClick={() => setSelectedCategory(cat.value)}
+                  onClick={() => {
+                    setSelectedCategory(cat.value)
+                    // Clearing category also clears the sale-only filter
+                    if (cat.value === '') setSortBy('featured')
+                  }}
                   className={`text-xs font-medium tracking-widest whitespace-nowrap transition-colors ${
                     selectedCategory === cat.value
                       ? 'text-black border-b border-black pb-1'
@@ -187,15 +192,15 @@ const ShopPage: React.FC = () => {
                 <p className="text-xs font-bold tracking-widest text-black mb-3">PRICE</p>
                 <input
                   type="range"
-                  min={10000}
-                  max={300000}
-                  step={5000}
+                  min={100}
+                  max={3000}
+                  step={50}
                   value={maxPrice}
                   onChange={(e) => setMaxPrice(Number(e.target.value))}
                   className="w-48"
                 />
                 <div className="flex justify-between text-xs text-gray-500 mt-1 w-48">
-                  <span>$10</span>
+                  <span>$100</span>
                   <span>${maxPrice.toLocaleString()}</span>
                 </div>
               </div>
@@ -213,7 +218,7 @@ const ShopPage: React.FC = () => {
                 onClick={() => {
                   setSelectedCategory('')
                   setSortBy('featured')
-                  setMaxPrice(300000)
+                  setMaxPrice(3000)
                   setSearchQuery('')
                 }}
                 className="text-xs tracking-widest text-gray-500 hover:text-black self-end pb-1"
@@ -248,7 +253,7 @@ const ShopPage: React.FC = () => {
             <p className="text-xs tracking-[0.4em] text-gray-400 mb-4">NO RESULTS</p>
             <p className="text-gray-600 mb-8 text-sm">No pieces match your current filters.</p>
             <button
-              onClick={() => { setSelectedCategory(''); setSearchQuery(''); setMaxPrice(300000) }}
+              onClick={() => { setSelectedCategory(''); setSortBy('featured'); setSearchQuery(''); setMaxPrice(3000) }}
               className="text-xs font-bold tracking-widest border border-black px-8 py-3 hover:bg-black hover:text-white transition-colors"
             >
               CLEAR FILTERS

@@ -32,11 +32,11 @@ const Header: FC = () => {
   }, [])
 
   const navLinks = [
-    { label: 'SALE', href: '/shop?sale=true' },
+    { label: 'SHOP ALL', href: '/shop' },
     { label: 'GILDED REIGN', href: '/shop?collection=gilded-reign' },
-    { label: 'COLLECTIONS', href: '/shop' },
+    { label: 'PROM & EVENING', href: '/shop?category=prom-evening' },
     { label: 'BRIDAL', href: '/shop?category=bridal' },
-    { label: 'ABOUT', href: '/about' },
+    { label: 'SALE', href: '/shop?sale=true' },
     { label: 'CONTACT', href: '/contact' },
   ]
 
