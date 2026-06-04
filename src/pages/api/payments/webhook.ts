@@ -73,13 +73,13 @@ async function handlePaystackSuccess(data: any) {
       data: { status: 'PAID', transactionId: data.id?.toString() },
     })
     await tx.order.update({
-      where: { id: payment.orderId },
+      where: { id: payment.orderId! },
       data: { status: 'CONFIRMED', paymentStatus: 'PAID' },
     })
-    const existing = await tx.invoice.findUnique({ where: { orderId: payment.orderId } })
+    const existing = await tx.invoice.findUnique({ where: { orderId: payment.orderId! } })
     if (!existing) {
       const invoiceNumber = `INV-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`
-      await tx.invoice.create({ data: { orderId: payment.orderId, invoiceNumber } })
+      await tx.invoice.create({ data: { orderId: payment.orderId!, invoiceNumber } })
     }
   })
 }
@@ -95,13 +95,13 @@ async function handleFlutterwaveSuccess(data: any) {
       data: { status: 'PAID', transactionId: data.id?.toString() },
     })
     await tx.order.update({
-      where: { id: payment.orderId },
+      where: { id: payment.orderId! },
       data: { status: 'CONFIRMED', paymentStatus: 'PAID' },
     })
-    const existing = await tx.invoice.findUnique({ where: { orderId: payment.orderId } })
+    const existing = await tx.invoice.findUnique({ where: { orderId: payment.orderId! } })
     if (!existing) {
       const invoiceNumber = `INV-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`
-      await tx.invoice.create({ data: { orderId: payment.orderId, invoiceNumber } })
+      await tx.invoice.create({ data: { orderId: payment.orderId!, invoiceNumber } })
     }
   })
 }

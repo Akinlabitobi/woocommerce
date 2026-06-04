@@ -1,6 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -10,7 +7,112 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// User and Authentication Models
+// ─────────────────────────────────────────────────────────────────────────────
+// ENUMS
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum UserRole {
+  CUSTOMER
+  STAFF          // General sales staff
+  WAREHOUSE      // Packs RTW orders, manages inventory
+  TAILOR         // Handles custom orders, updates stages
+  DISPATCH       // Assigns riders, marks delivered
+  ADMIN
+  MANAGER
+  SUPER_ADMIN
+}
+
+enum OrderType {
+  RTW            // Ready-to-wear
+  CUSTOM         // Custom tailoring
+}
+
+enum OrderStatus {
+  // Shared
+  PENDING
+  CONFIRMED
+  CANCELLED
+  REFUNDED
+  DELIVERED
+
+  // RTW-specific
+  PACKED
+  SHIPPED
+
+  // Custom-specific
+  DEPOSIT_PAID
+  ASSIGNED_TO_TAILOR
+  CUTTING
+  SEWING
+  QUALITY_CHECK
+  BALANCE_REQUESTED
+  READY_FOR_DELIVERY
+}
+
+enum PaymentStatus {
+  UNPAID
+  DEPOSIT_PAID   // Custom orders: 50% paid
+  PAID
+  PARTIAL
+  REFUNDED
+  FAILED
+}
+
+enum PaymentMethod {
+  PAYSTACK
+  FLUTTERWAVE
+  STRIPE
+  BANK_TRANSFER
+  USSD
+  COD            // Cash on delivery (RTW only)
+  DEMO           // Test mode
+}
+
+enum NotificationChannel {
+  EMAIL
+  WHATSAPP
+  SMS
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum AlertType {
+  LOW_STOCK
+  OUT_OF_STOCK
+  RESTOCK
+}
+
+enum ActivityAction {
+  ORDER_CREATED
+  ORDER_UPDATED
+  ORDER_CANCELLED
+  ORDER_DELIVERED
+  PAYMENT_RECEIVED
+  PAYMENT_FAILED
+  PRODUCT_CREATED
+  PRODUCT_UPDATED
+  PRODUCT_DELETED
+  INVENTORY_UPDATED
+  STAFF_ASSIGNED
+  TAILOR_ASSIGNED
+  STAGE_UPDATED
+  REFUND_PROCESSED
+  COUPON_APPLIED
+  REVIEW_SUBMITTED
+  USER_REGISTERED
+  USER_UPDATED
+  DISPATCH_CREATED
+  DISPATCH_UPDATED
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// USER
+// ─────────────────────────────────────────────────────────────────────────────
+
 model User {
   id            String     @id @default(cuid())
   email         String     @unique
@@ -21,7 +123,7 @@ model User {
   password      String
   profileImage  String?
   role          UserRole   @default(CUSTOMER)
-  
+
   // Customer fields
   gender        String?
   dateOfBirth   DateTime?
@@ -31,38 +133,39 @@ model User {
   state         String?
   country       String?
   zipCode       String?
-  
-  // Staff fields (if staff member)
-  staffId       String?    @unique
-  assignedOrders Order[]   @relation("AssignedStaff")
-  
+
+  // Staff fields
+  staffId          String?  @unique
+  specialization   String?  // For tailors: "Gowns", "Suits", etc.
+  isAvailable      Boolean  @default(true)
+
   // Relations
-  orders        Order[]    @relation("Customer")
-  sentMessages  Message[]  @relation("MessageSender")
-  receivedMessages Message[] @relation("MessageReceiver")
-  wishlist      Wishlist[]
-  addresses     Address[]
-  payments      Payment[]
-  reviews       Review[]
-  loyaltyPoints LoyaltyPoints?
-  
+  orders              Order[]            @relation("Customer")
+  assignedOrders      Order[]            @relation("AssignedStaff")
+  tailoredOrders      CustomOrder[]      @relation("AssignedTailor")
+  sentMessages        Message[]          @relation("MessageSender")
+  receivedMessages    Message[]          @relation("MessageReceiver")
+  wishlist            Wishlist[]
+  addresses           Address[]
+  payments            Payment[]
+  reviews             Review[]
+  loyaltyPoints       LoyaltyPoints?
+  loyaltyTransactions LoyaltyTransaction[]
+  measurements        CustomerMeasurement[]
+  activityLogs        ActivityLog[]
+  customOrders        CustomOrder[]      @relation("CustomOrderCustomer")
+  dispatches          Dispatch[]         @relation("DispatchAssignee")
+
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
-}
-
-enum UserRole {
-  CUSTOMER
-  STAFF
-  ADMIN
-  MANAGER
-  SUPER_ADMIN
 }
 
 model Address {
   id        String   @id @default(cuid())
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
+
+  label     String?  // "Home", "Office", etc.
   type      String   // "billing", "shipping", "both"
   street    String
   city      String
@@ -70,23 +173,65 @@ model Address {
   country   String
   zipCode   String
   isDefault Boolean  @default(false)
-  
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  
+
   @@index([userId])
 }
 
-// Product Models
+// ─────────────────────────────────────────────────────────────────────────────
+// MEASUREMENTS
+// ─────────────────────────────────────────────────────────────────────────────
+
+model CustomerMeasurement {
+  id         String  @id @default(cuid())
+  userId     String
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  label      String  @default("My Measurements")
+  isDefault  Boolean @default(false)
+
+  // Standard measurements (in inches)
+  chest      Float?
+  waist      Float?
+  hips       Float?
+  shoulder   Float?
+  armLength  Float?
+  inseam     Float?
+  height     Float?
+  weight     Float?
+
+  // Dress-specific
+  bustPoint  Float?
+  underBust  Float?
+  backLength Float?
+  frontLength Float?
+  dressLength Float?
+
+  // Additional notes
+  notes      String?
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PRODUCTS
+// ─────────────────────────────────────────────────────────────────────────────
+
 model Category {
   id          String    @id @default(cuid())
   name        String    @unique
   slug        String    @unique
   description String?
   image       String?
-  
+  isCustom    Boolean   @default(false) // for custom tailoring categories
+
   products    Product[]
-  
+
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 }
@@ -99,253 +244,491 @@ model Product {
   longDescription String?
   categoryId      String
   category        Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  
+
+  productType     String   @default("RTW") // "RTW" | "CUSTOM"
+
   price           Float
   originalPrice   Float?
   cost            Float?
-  discount        Float?   @default(0) // percentage
-  
-  images          String[] // JSON array of image URLs
+  discount        Float?   @default(0)
+
+  images          String[]
   videoUrl        String?
-  
-  sizes           String[] // ["XS", "S", "M", "L", "XL"]
-  colors          String[] // ["Black", "White", "Red"]
-  
+
+  sizes           String[]
+  colors          String[]
+  fabricInfo      String?  // Fabric type, care instructions
+  sizeChart       String?  // JSON or image URL
+
   stock           Int      @default(0)
+  lowStockThreshold Int    @default(5)
   sku             String?  @unique
-  
-  sizeChart       String?  // JSON or URL
-  measurements    String?  // JSON for custom measurements
-  
+
+  measurements    String?  // JSON for measurement guide
+
   rating          Float?   @default(0)
   reviewCount     Int      @default(0)
-  
+
   isFeatured      Boolean  @default(false)
   isNew           Boolean  @default(true)
   isTrending      Boolean  @default(false)
-  
+  isCustomizable  Boolean  @default(false) // Can be custom ordered
+
   // Relations
   variants        ProductVariant[]
   orderItems      OrderItem[]
   wishlistItems   WishlistItem[]
   reviews         Review[]
-  
+  inventoryAlerts InventoryAlert[]
+
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
-  
+
   @@index([categoryId])
   @@index([slug])
+  @@index([productType])
 }
 
 model ProductVariant {
   id        String  @id @default(cuid())
   productId String
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  
+
   size      String
   color     String
   stock     Int     @default(0)
   sku       String?
-  
+  price     Float?  // Override product price if different
+
   @@unique([productId, size, color])
   @@index([productId])
 }
 
-// Order Models
+// ─────────────────────────────────────────────────────────────────────────────
+// ORDERS (RTW)
+// ─────────────────────────────────────────────────────────────────────────────
+
 model Order {
-  id              String   @id @default(cuid())
-  orderNumber     String   @unique
+  id              String    @id @default(cuid())
+  orderNumber     String    @unique
+  orderType       OrderType @default(RTW)
   customerId      String
-  customer        User     @relation("Customer", fields: [customerId], references: [id], onDelete: Cascade)
-  
+  customer        User      @relation("Customer", fields: [customerId], references: [id], onDelete: Cascade)
+
   assignedStaffId String?
-  assignedStaff   User?    @relation("AssignedStaff", fields: [assignedStaffId], references: [id])
-  
-  status          OrderStatus @default(PENDING)
+  assignedStaff   User?     @relation("AssignedStaff", fields: [assignedStaffId], references: [id])
+
+  status          OrderStatus   @default(PENDING)
   paymentStatus   PaymentStatus @default(UNPAID)
-  
+
   // Customer Details
   email           String
   phone           String
   whatsapp        String?
   wechat          String?
-  
+
   // Shipping Details
-  shippingAddress String // JSON
-  billingAddress  String // JSON
-  
+  shippingAddress String  // JSON
+  billingAddress  String  // JSON
+
   // Items
   items           OrderItem[]
-  
+
   // Customization & Measurements
   customNotes     String?
-  measurements    String? // JSON
-  
+  measurements    String?  // JSON
+
   // Pricing
   subtotal        Float
   shippingCost    Float   @default(0)
   tax             Float   @default(0)
   discount        Float   @default(0)
   total           Float
-  
+  depositAmount   Float?  // For custom orders
+  balanceDue      Float?
+
   // Payment & Invoicing
   payments        Payment[]
   invoice         Invoice?
-  
-  // Delivery
-  trackingNumber  String?
+
+  // Delivery & Dispatch
+  trackingNumber    String?
   estimatedDelivery DateTime?
-  deliveredAt     DateTime?
-  
+  deliveredAt       DateTime?
+  dispatches        Dispatch[]
+
   // Messages
   messages        Message[]
 
   // Notifications
   emailSent       Boolean @default(false)
   whatsappSent    Boolean @default(false)
-  wechatSent      Boolean @default(false)
-  
+  notifications   Notification[]
+
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
-  
+
   @@index([customerId])
   @@index([assignedStaffId])
   @@index([status])
   @@index([paymentStatus])
-}
-
-enum OrderStatus {
-  PENDING
-  CONFIRMED
-  PROCESSING
-  READY_FOR_PICKUP
-  SHIPPED
-  DELIVERED
-  CANCELLED
-  REFUNDED
-}
-
-enum PaymentStatus {
-  UNPAID
-  PAID
-  PARTIAL
-  REFUNDED
-  FAILED
+  @@index([orderType])
 }
 
 model OrderItem {
   id          String  @id @default(cuid())
   orderId     String
   order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  
+
   productId   String
   product     Product @relation(fields: [productId], references: [id])
-  
+
   quantity    Int
   size        String
   color       String
-  
+  customNotes String? // Per-item custom notes
+
   unitPrice   Float
   totalPrice  Float
-  
+
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-  
+
   @@index([orderId])
   @@index([productId])
 }
 
-// Payment Models
+// ─────────────────────────────────────────────────────────────────────────────
+// CUSTOM ORDERS
+// ─────────────────────────────────────────────────────────────────────────────
+
+model CustomOrder {
+  id              String   @id @default(cuid())
+  orderNumber     String   @unique
+  customerId      String
+  customer        User     @relation("CustomOrderCustomer", fields: [customerId], references: [id])
+
+  assignedTailorId String?
+  assignedTailor   User?   @relation("AssignedTailor", fields: [assignedTailorId], references: [id])
+
+  status          OrderStatus @default(PENDING)
+  paymentStatus   PaymentStatus @default(UNPAID)
+
+  // Design details
+  designName      String?
+  fabricType      String?
+  fabricColor     String?
+  designNotes     String?
+  inspirationImages String[] // Uploaded image URLs
+  referenceProductId String? // If based on an existing product
+
+  // Measurements
+  measurementId   String?  // Reference to saved measurements
+  customMeasurements String? // JSON if no saved profile
+
+  // Pricing
+  quotedPrice     Float?
+  depositAmount   Float?
+  depositPaid     Boolean @default(false)
+  balanceDue      Float?
+  total           Float   @default(0)
+
+  // Dates
+  estimatedCompletion DateTime?
+  completedAt     DateTime?
+  deliveredAt     DateTime?
+
+  // Contact
+  email           String
+  phone           String
+  whatsapp        String?
+  shippingAddress String? // JSON
+
+  // Relations
+  stages          ProductionStage[]
+  payments        Payment[]
+  messages        Message[]        @relation("CustomOrderMessages")
+  notifications   Notification[]
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([customerId])
+  @@index([assignedTailorId])
+  @@index([status])
+}
+
+model ProductionStage {
+  id            String      @id @default(cuid())
+  customOrderId String
+  customOrder   CustomOrder @relation(fields: [customOrderId], references: [id], onDelete: Cascade)
+
+  stage         String   // ORDER_RECEIVED | FABRIC_SELECTED | FABRIC_CUT | SEWING | QUALITY_CHECK | READY_FOR_DELIVERY | DELIVERED
+  label         String   // Human-readable label
+  notes         String?
+  photos        String[] // Progress photos
+  completedBy   String?  // Staff/tailor ID
+  completedAt   DateTime?
+  isCompleted   Boolean  @default(false)
+
+  createdAt     DateTime @default(now())
+
+  @@index([customOrderId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PAYMENTS
+// ─────────────────────────────────────────────────────────────────────────────
+
 model Payment {
   id              String   @id @default(cuid())
-  orderId         String
-  order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  
+  orderId         String?
+  order           Order?   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  customOrderId   String?
+  customOrder     CustomOrder? @relation(fields: [customOrderId], references: [id])
+
   userId          String
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
+
   amount          Float
-  currency        String   @default("NGN")
+  currency        String   @default("USD")
   status          PaymentStatus @default(UNPAID)
-  
+  isDeposit       Boolean  @default(false) // For custom orders
+
   paymentMethod   PaymentMethod
   reference       String?  @unique
   transactionId   String?  @unique
-  
+
   paystackRef     String?
   flutterRef      String?
   stripeRef       String?
-  
+
   errorMessage    String?
-  
+  meta            String?  // JSON for extra metadata
+
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
-  
+
   @@index([orderId])
+  @@index([customOrderId])
   @@index([userId])
   @@index([status])
 }
 
-enum PaymentMethod {
-  PAYSTACK
-  FLUTTERWAVE
-  STRIPE
-  BANK_TRANSFER
-  COD // Cash on Delivery
-}
+// ─────────────────────────────────────────────────────────────────────────────
+// INVOICES
+// ─────────────────────────────────────────────────────────────────────────────
 
-// Invoice Models
 model Invoice {
   id              String   @id @default(cuid())
   orderId         String   @unique
   order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  
+
   invoiceNumber   String   @unique
   invoiceDate     DateTime @default(now())
-  
+  dueDate         DateTime?
+
   pdfUrl          String?
-  
+  notes           String?
+
   sentViaEmail    Boolean  @default(false)
   sentViaWhatsapp Boolean  @default(false)
-  sentViaWechat   Boolean  @default(false)
-  
+
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
-  
+
   @@index([orderId])
 }
 
-// Messaging Models
-model Message {
-  id         String   @id @default(cuid())
-  orderId    String
-  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+// ─────────────────────────────────────────────────────────────────────────────
+// DISPATCH & SHIPPING
+// ─────────────────────────────────────────────────────────────────────────────
 
-  senderId   String
-  sender     User     @relation("MessageSender", fields: [senderId], references: [id])
+model Dispatch {
+  id              String   @id @default(cuid())
+  orderId         String
+  order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
-  receiverId String
-  receiver   User     @relation("MessageReceiver", fields: [receiverId], references: [id])
+  assigneeId      String?
+  assignee        User?    @relation("DispatchAssignee", fields: [assigneeId], references: [id])
 
-  content    String
-  isRead     Boolean  @default(false)
+  courier         String?  // "GIG", "DHL", "LOCAL_RIDER", etc.
+  trackingNumber  String?
+  trackingUrl     String?
+  waybillUrl      String?
 
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  status          String   @default("PENDING") // PENDING | PICKED_UP | IN_TRANSIT | DELIVERED | FAILED
+  notes           String?
+
+  scheduledAt     DateTime?
+  pickedUpAt      DateTime?
+  deliveredAt     DateTime?
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   @@index([orderId])
+  @@index([assigneeId])
+}
+
+model ShippingRate {
+  id          String  @id @default(cuid())
+  name        String
+  description String?
+  courier     String  // "GIG", "DHL", "LOCAL", etc.
+  zone        String  // "LOCAL", "NATIONWIDE", "INTERNATIONAL"
+  baseRate    Float
+  perKgRate   Float   @default(0)
+  minDays     Int     @default(1)
+  maxDays     Int     @default(7)
+  isActive    Boolean @default(true)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MESSAGING
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Message {
+  id              String   @id @default(cuid())
+  orderId         String?
+  order           Order?   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  customOrderId   String?
+  customOrder     CustomOrder? @relation("CustomOrderMessages", fields: [customOrderId], references: [id])
+
+  senderId        String
+  sender          User     @relation("MessageSender", fields: [senderId], references: [id])
+
+  receiverId      String
+  receiver        User     @relation("MessageReceiver", fields: [receiverId], references: [id])
+
+  content         String
+  attachments     String[] // Image/file URLs
+  isRead          Boolean  @default(false)
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([orderId])
+  @@index([customOrderId])
   @@index([senderId])
   @@index([receiverId])
 }
 
-// Wishlist Models
+// ─────────────────────────────────────────────────────────────────────────────
+// NOTIFICATIONS (WhatsApp, Email, SMS)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Notification {
+  id              String              @id @default(cuid())
+  orderId         String?
+  order           Order?              @relation(fields: [orderId], references: [id])
+  customOrderId   String?
+  customOrder     CustomOrder?        @relation(fields: [customOrderId], references: [id])
+
+  recipientPhone  String?
+  recipientEmail  String?
+  channel         NotificationChannel
+  status          NotificationStatus  @default(PENDING)
+
+  subject         String?
+  message         String
+  templateId      String?
+  sentAt          DateTime?
+  errorMessage    String?
+
+  createdAt       DateTime @default(now())
+
+  @@index([orderId])
+  @@index([customOrderId])
+  @@index([channel])
+  @@index([status])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// INVENTORY ALERTS
+// ─────────────────────────────────────────────────────────────────────────────
+
+model InventoryAlert {
+  id          String    @id @default(cuid())
+  productId   String
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  alertType   AlertType
+  size        String?   // Which size triggered alert
+  color       String?
+  currentStock Int
+  threshold   Int
+
+  isResolved  Boolean   @default(false)
+  resolvedAt  DateTime?
+  notifiedAt  DateTime?
+
+  createdAt   DateTime  @default(now())
+
+  @@index([productId])
+  @@index([alertType])
+  @@index([isResolved])
+}
+
+// Back-in-stock subscriptions
+model StockSubscription {
+  id        String  @id @default(cuid())
+  productId String
+  email     String
+  phone     String?
+  size      String?
+  color     String?
+  notified  Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@unique([productId, email, size, color])
+  @@index([productId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// REVIEWS
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Review {
+  id           String   @id @default(cuid())
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  rating       Int      // 1-5
+  title        String
+  content      String?
+  photos       String[] // Customer review photos
+  helpfulCount Int      @default(0)
+
+  verified     Boolean  @default(false)
+  isApproved   Boolean  @default(true)
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([productId, userId])
+  @@index([productId])
+  @@index([userId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// WISHLIST
+// ─────────────────────────────────────────────────────────────────────────────
+
 model Wishlist {
   id        String   @id @default(cuid())
   userId    String   @unique
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
+
   items     WishlistItem[]
-  
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -354,94 +737,156 @@ model WishlistItem {
   id         String   @id @default(cuid())
   wishlistId String
   wishlist   Wishlist @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
-  
+
   productId  String
   product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  
+
   addedAt    DateTime @default(now())
-  
+
   @@unique([wishlistId, productId])
   @@index([wishlistId])
   @@index([productId])
 }
 
-// Review Models
-model Review {
-  id        String   @id @default(cuid())
-  productId String
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  rating    Int      // 1-5
-  title     String
-  content   String?
-  
-  verified  Boolean  @default(false) // Purchased verified
-  
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  
-  @@unique([productId, userId])
-  @@index([productId])
-  @@index([userId])
-}
+// ─────────────────────────────────────────────────────────────────────────────
+// LOYALTY
+// ─────────────────────────────────────────────────────────────────────────────
 
-// Loyalty & Rewards
 model LoyaltyPoints {
-  id        String   @id @default(cuid())
-  userId    String   @unique
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  balance   Float    @default(0)
-  lifetime  Float    @default(0)
-  
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  balance      Float    @default(0)
+  lifetime     Float    @default(0)
+
+  transactions LoyaltyTransaction[]
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
-// Discount & Coupon Models
+model LoyaltyTransaction {
+  id              String        @id @default(cuid())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  loyaltyPointsId String?
+  loyaltyPoints   LoyaltyPoints? @relation(fields: [loyaltyPointsId], references: [id])
+
+  points          Float         // Positive = earn, Negative = redeem
+  type            String        // "EARN" | "REDEEM" | "EXPIRE" | "ADJUST"
+  description     String
+  orderId         String?
+  expiresAt       DateTime?
+
+  createdAt       DateTime @default(now())
+
+  @@index([userId])
+  @@index([loyaltyPointsId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// COUPONS
+// ─────────────────────────────────────────────────────────────────────────────
+
 model Coupon {
   id              String   @id @default(cuid())
   code            String   @unique
   description     String?
-  
+
   discountType    String   // "PERCENTAGE" or "FIXED"
   discountValue   Float
   maxDiscount     Float?
   minPurchase     Float?
-  
+
+  appliesToType   String?  // "RTW" | "CUSTOM" | null (both)
+
   usageLimit      Int?
   usageCount      Int      @default(0)
-  
+  perUserLimit    Int?     @default(1)
+
   validFrom       DateTime
   validUntil      DateTime
   isActive        Boolean  @default(true)
-  
+
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 }
 
-// Analytics Models
+// ─────────────────────────────────────────────────────────────────────────────
+// ACTIVITY LOGS
+// ─────────────────────────────────────────────────────────────────────────────
+
+model ActivityLog {
+  id          String         @id @default(cuid())
+  userId      String?
+  user        User?          @relation(fields: [userId], references: [id])
+
+  action      ActivityAction
+  entity      String         // "Order", "Product", "User", etc.
+  entityId    String?
+  description String
+  meta        String?        // JSON extra data
+  ipAddress   String?
+
+  createdAt   DateTime       @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([entity])
+  @@index([createdAt])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ANALYTICS
+// ─────────────────────────────────────────────────────────────────────────────
+
 model Analytics {
-  id              String   @id @default(cuid())
-  date            DateTime @default(now())
-  
-  totalSales      Float    @default(0)
-  totalOrders     Int      @default(0)
-  totalCustomers  Int      @default(0)
-  totalProducts   Int      @default(0)
-  
-  pageViews       Int      @default(0)
-  uniqueVisitors  Int      @default(0)
-  
-  conversionRate  Float    @default(0)
-  averageOrderValue Float  @default(0)
-  
-  topProducts     String?  // JSON
-  topCategories   String?  // JSON
-  
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id                String   @id @default(cuid())
+  date              DateTime @unique @default(now())
+
+  totalSales        Float    @default(0)
+  totalOrders       Int      @default(0)
+  totalCustomOrders Int      @default(0)
+  totalCustomers    Int      @default(0)
+  totalProducts     Int      @default(0)
+
+  rtwRevenue        Float    @default(0)
+  customRevenue     Float    @default(0)
+
+  pageViews         Int      @default(0)
+  uniqueVisitors    Int      @default(0)
+  conversionRate    Float    @default(0)
+  averageOrderValue Float    @default(0)
+  cartAbandonRate   Float    @default(0)
+
+  topProducts       String?  // JSON
+  topCategories     String?  // JSON
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ABANDONED CARTS
+// ─────────────────────────────────────────────────────────────────────────────
+
+model AbandonedCart {
+  id          String   @id @default(cuid())
+  email       String?
+  phone       String?
+  items       String   // JSON cart items
+  total       Float
+
+  reminderSent     Boolean  @default(false)
+  reminderSentAt   DateTime?
+  reminderChannel  String?  // "EMAIL" | "WHATSAPP"
+
+  recoveredAt DateTime?
+  isRecovered Boolean  @default(false)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([email])
 }

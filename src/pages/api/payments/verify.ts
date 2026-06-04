@@ -38,8 +38,8 @@ async function handler(req: NextApiRequest, res: NextApiResponse, payload: JwtPa
     if (reference.startsWith('BK-DEMO-')) {
       await prisma.$transaction(async (tx) => {
         await tx.payment.update({ where: { id: payment.id }, data: { status: 'PAID' } })
-        await tx.order.update({ where: { id: payment.orderId }, data: { status: 'CONFIRMED', paymentStatus: 'PAID' } })
-        await createInvoiceAndNotify(tx, payment.orderId)
+        await tx.order.update({ where: { id: payment.orderId! }, data: { status: 'CONFIRMED', paymentStatus: 'PAID' } })
+        await createInvoiceAndNotify(tx, payment.orderId!)
       })
       verified = true
     }
@@ -59,8 +59,8 @@ async function handler(req: NextApiRequest, res: NextApiResponse, payload: JwtPa
       if (verified) {
         await prisma.$transaction(async (tx) => {
           await tx.payment.update({ where: { id: payment.id }, data: { status: 'PAID', transactionId: verifyData.data.id?.toString() } })
-          await tx.order.update({ where: { id: payment.orderId }, data: { status: 'CONFIRMED', paymentStatus: 'PAID' } })
-          await createInvoiceAndNotify(tx, payment.orderId)
+          await tx.order.update({ where: { id: payment.orderId! }, data: { status: 'CONFIRMED', paymentStatus: 'PAID' } })
+          await createInvoiceAndNotify(tx, payment.orderId!)
         })
       }
     }
@@ -80,8 +80,8 @@ async function handler(req: NextApiRequest, res: NextApiResponse, payload: JwtPa
       if (verified) {
         await prisma.$transaction(async (tx) => {
           await tx.payment.update({ where: { id: payment.id }, data: { status: 'PAID', transactionId: verifyData.data.id?.toString() } })
-          await tx.order.update({ where: { id: payment.orderId }, data: { status: 'CONFIRMED', paymentStatus: 'PAID' } })
-          await createInvoiceAndNotify(tx, payment.orderId)
+          await tx.order.update({ where: { id: payment.orderId! }, data: { status: 'CONFIRMED', paymentStatus: 'PAID' } })
+          await createInvoiceAndNotify(tx, payment.orderId!)
         })
       }
     }
