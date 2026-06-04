@@ -53,7 +53,7 @@ const Header: FC = () => {
       {/* Announcement Bar */}
       <div className="bg-black text-white text-xs text-center py-2 px-4 tracking-widest overflow-hidden">
         <div className="flex whitespace-nowrap animate-marquee gap-16 inline-flex">
-          {['FREE SHIPPING ON ORDERS OVER ₦50,000', 'GILDED REIGN COLLECTION — SHOP NOW', 'CUSTOM MEASUREMENTS AVAILABLE', 'NEW ARRIVALS WEEKLY', 'FREE SHIPPING ON ORDERS OVER ₦50,000', 'GILDED REIGN COLLECTION — SHOP NOW', 'CUSTOM MEASUREMENTS AVAILABLE', 'NEW ARRIVALS WEEKLY'].map((text, i) => (
+          {['FREE SHIPPING ON ORDERS OVER $100', 'GILDED REIGN COLLECTION — SHOP NOW', 'CUSTOM MEASUREMENTS AVAILABLE', 'NEW ARRIVALS WEEKLY', 'FREE SHIPPING ON ORDERS OVER $100', 'GILDED REIGN COLLECTION — SHOP NOW', 'CUSTOM MEASUREMENTS AVAILABLE', 'NEW ARRIVALS WEEKLY'].map((text, i) => (
             <span key={i} className="mr-16">{text}</span>
           ))}
         </div>

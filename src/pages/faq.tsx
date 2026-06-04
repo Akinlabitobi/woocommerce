@@ -13,7 +13,7 @@ const faqs = [
   },
   {
     q: 'Do you offer free shipping?',
-    a: 'Yes! Orders over ₦50,000 qualify for free shipping within Nigeria. International shipping rates vary by destination.',
+    a: 'Yes! Orders over $100 qualify for free shipping worldwide.',
   },
   {
     q: 'What is your return policy?',
@@ -33,7 +33,7 @@ const faqs = [
   },
   {
     q: 'Do you have a loyalty rewards program?',
-    a: 'Yes! You earn 1 loyalty point for every ₦100 spent. Points can be redeemed for discounts on future purchases.',
+    a: 'Yes! You earn 1 loyalty point for every $1 spent. Points can be redeemed for discounts on future purchases.',
   },
   {
     q: 'How do I contact customer support?',

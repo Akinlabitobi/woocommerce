@@ -95,7 +95,7 @@ const AdminCouponsPage: FC = () => {
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-luxury-accent" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-600 mb-1">Min Purchase (₦)</label>
+                  <label className="block text-xs font-semibold text-gray-600 mb-1">Min Purchase ($)</label>
                   <input value={form.minPurchase} onChange={(e) => setForm({ ...form, minPurchase: e.target.value })} type="number"
                     placeholder="Optional"
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-luxury-accent" />
@@ -139,7 +139,7 @@ const AdminCouponsPage: FC = () => {
                   <tr key={coupon.id} className="border-b border-gray-50 hover:bg-gray-50">
                     <td className="p-4 font-mono font-bold text-sm">{coupon.code}</td>
                     <td className="p-4 text-sm">
-                      {coupon.discountType === 'PERCENTAGE' ? `${coupon.discountValue}%` : `₦${coupon.discountValue.toLocaleString()}`}
+                      {coupon.discountType === 'PERCENTAGE' ? `${coupon.discountValue}%` : `$${coupon.discountValue.toLocaleString()}`}
                     </td>
                     <td className="p-4 text-sm text-gray-600">
                       {coupon.usageCount}{coupon.usageLimit ? `/${coupon.usageLimit}` : ''} used

@@ -96,7 +96,7 @@ const OrderDetailPage: FC = () => {
                         {[item.size && `Size: ${item.size}`, item.color && `Color: ${item.color}`, `Qty: ${item.quantity}`].filter(Boolean).join(' | ')}
                       </p>
                     </div>
-                    <p className="font-bold text-sm text-luxury-dark">₦{item.totalPrice?.toLocaleString()}</p>
+                    <p className="font-bold text-sm text-luxury-dark">${item.totalPrice?.toLocaleString()}</p>
                   </div>
                 ))}
               </div>
@@ -130,23 +130,23 @@ const OrderDetailPage: FC = () => {
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between text-gray-600">
                   <span>Subtotal</span>
-                  <span>₦{order.subtotal?.toLocaleString()}</span>
+                  <span>${order.subtotal?.toLocaleString()}</span>
                 </div>
                 {order.shippingCost > 0 && (
                   <div className="flex justify-between text-gray-600">
                     <span>Shipping</span>
-                    <span>₦{order.shippingCost?.toLocaleString()}</span>
+                    <span>${order.shippingCost?.toLocaleString()}</span>
                   </div>
                 )}
                 {order.discount > 0 && (
                   <div className="flex justify-between text-green-600">
                     <span>Discount</span>
-                    <span>-₦{order.discount?.toLocaleString()}</span>
+                    <span>-${order.discount?.toLocaleString()}</span>
                   </div>
                 )}
                 <div className="flex justify-between font-bold text-luxury-dark text-base pt-2 border-t border-gray-200 mt-2">
                   <span>Total</span>
-                  <span>₦{order.total?.toLocaleString()}</span>
+                  <span>${order.total?.toLocaleString()}</span>
                 </div>
               </div>
             </div>

@@ -195,8 +195,8 @@ const ShopPage: React.FC = () => {
                   className="w-48"
                 />
                 <div className="flex justify-between text-xs text-gray-500 mt-1 w-48">
-                  <span>₦10,000</span>
-                  <span>₦{maxPrice.toLocaleString()}</span>
+                  <span>$10</span>
+                  <span>${maxPrice.toLocaleString()}</span>
                 </div>
               </div>
               <div>

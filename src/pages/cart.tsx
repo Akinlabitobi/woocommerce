@@ -23,7 +23,7 @@ const CartPage: FC = () => {
   const [editColor, setEditColor] = useState('')
 
   const subtotal = mounted ? calculateTotal() : 0
-  const shipping = subtotal >= 50000 ? 0 : 2500
+  const shipping = subtotal >= 100 ? 0 : 10
   const total = subtotal + shipping
 
   const startEdit = (item: any) => {

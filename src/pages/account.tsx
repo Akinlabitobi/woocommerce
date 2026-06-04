@@ -120,7 +120,7 @@ const AccountPage: FC = () => {
                         <tr key={order} className="border-b border-gray-100 hover:bg-gray-50">
                           <td className="p-4 font-semibold">ORD-100{order}</td>
                           <td className="p-4 text-gray-600">Dec {order + 10}, 2024</td>
-                          <td className="p-4 font-bold">₦{85000 * order}</td>
+                          <td className="p-4 font-bold">${85000 * order}</td>
                           <td className="p-4">
                             <span className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-semibold">
                               Delivered

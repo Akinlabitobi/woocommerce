@@ -43,7 +43,7 @@ const AdminDashboardPage: FC = () => {
               {/* Quick Stats */}
               <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
                 {[
-                  { label: 'Total Revenue', value: `₦${(s?.totalRevenue || 0).toLocaleString()}`, sub: `₦${(s?.monthRevenue || 0).toLocaleString()} this month`, change: s?.monthRevenueChange },
+                  { label: 'Total Revenue', value: `$${(s?.totalRevenue || 0).toLocaleString()}`, sub: `$${(s?.monthRevenue || 0).toLocaleString()} this month`, change: s?.monthRevenueChange },
                   { label: 'Total Orders', value: (s?.totalOrders || 0).toLocaleString(), sub: `${s?.monthOrders || 0} this month`, change: s?.monthOrdersChange },
                   { label: 'Customers', value: (s?.totalCustomers || 0).toLocaleString(), sub: `${s?.monthCustomers || 0} new this month` },
                   { label: 'Pending Orders', value: (s?.pendingOrders || 0).toLocaleString(), sub: 'Needs attention', highlight: (s?.pendingOrders || 0) > 0 },
@@ -87,7 +87,7 @@ const AdminDashboardPage: FC = () => {
                               </Link>
                             </td>
                             <td className="p-4 text-sm text-gray-600">{order.customer?.name || order.email}</td>
-                            <td className="p-4 font-semibold text-sm">₦{order.total?.toLocaleString()}</td>
+                            <td className="p-4 font-semibold text-sm">${order.total?.toLocaleString()}</td>
                             <td className="p-4">
                               <span className={`px-2 py-1 rounded-full text-xs font-semibold ${statusColor[order.status] || 'bg-gray-100 text-gray-800'}`}>
                                 {order.status}
@@ -113,7 +113,7 @@ const AdminDashboardPage: FC = () => {
                           <p className="font-semibold text-sm text-gray-900">{p.product?.name || 'Product'}</p>
                           <p className="text-xs text-gray-500">{p._sum?.quantity} sold</p>
                         </div>
-                        <p className="text-sm font-bold text-luxury-dark">₦{p.product?.price?.toLocaleString()}</p>
+                        <p className="text-sm font-bold text-luxury-dark">${p.product?.price?.toLocaleString()}</p>
                       </div>
                     ))}
                     {!stats?.topProducts?.length && <p className="text-sm text-gray-500">No sales yet</p>}

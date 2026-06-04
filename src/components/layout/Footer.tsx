@@ -97,7 +97,7 @@ const Footer: FC = () => {
             &copy; {currentYear} BYKEERAH. ALL RIGHTS RESERVED.
           </p>
           <div className="flex items-center gap-6 text-gray-500 text-xs tracking-widest">
-            <span>FREE SHIPPING OVER ₦50,000</span>
+            <span>FREE SHIPPING OVER $100</span>
             <span>•</span>
             <span>CUSTOM MEASUREMENTS</span>
             <span>•</span>

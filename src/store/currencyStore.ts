@@ -10,7 +10,7 @@ interface CurrencyState {
   setCountry: (country: Country) => void
 }
 
-const DEFAULT_COUNTRY = COUNTRIES.find((c) => c.code === 'US') ?? COUNTRIES[0]
+const DEFAULT_COUNTRY = COUNTRIES[0] // United States
 
 export const useCurrencyStore = create<CurrencyState>()(
   persist(

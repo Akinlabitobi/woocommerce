@@ -30,8 +30,8 @@ const AdminAnalyticsPage: FC = () => {
               {/* Overview Cards */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                 {[
-                  { label: 'Total Revenue', value: `₦${(s?.totalRevenue || 0).toLocaleString()}`, sub: 'All time paid' },
-                  { label: 'This Month', value: `₦${(s?.monthRevenue || 0).toLocaleString()}`, sub: `${s?.monthRevenueChange >= 0 ? '+' : ''}${s?.monthRevenueChange || 0}% vs last month` },
+                  { label: 'Total Revenue', value: `$${(s?.totalRevenue || 0).toLocaleString()}`, sub: 'All time paid' },
+                  { label: 'This Month', value: `$${(s?.monthRevenue || 0).toLocaleString()}`, sub: `${s?.monthRevenueChange >= 0 ? '+' : ''}${s?.monthRevenueChange || 0}% vs last month` },
                   { label: 'Total Orders', value: s?.totalOrders || 0, sub: `${s?.monthOrders || 0} this month` },
                   { label: 'Total Customers', value: s?.totalCustomers || 0, sub: `${s?.monthCustomers || 0} new this month` },
                 ].map((card) => (
@@ -62,7 +62,7 @@ const AdminAnalyticsPage: FC = () => {
                         </div>
                         <div className="text-right">
                           <p className="font-bold text-sm">{p._sum.quantity} sold</p>
-                          <p className="text-xs text-gray-500">₦{p.product?.price?.toLocaleString()}</p>
+                          <p className="text-xs text-gray-500">${p.product?.price?.toLocaleString()}</p>
                         </div>
                       </div>
                     ))}

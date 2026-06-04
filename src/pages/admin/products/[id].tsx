@@ -234,8 +234,8 @@ const EditProductPage: FC = () => {
             <h2 className="text-xs font-bold tracking-widest text-black mb-6">PRICING & STOCK</h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               {[
-                { label: 'PRICE (₦) *', key: 'price', placeholder: '210000' },
-                { label: 'ORIGINAL PRICE (₦)', key: 'originalPrice', placeholder: '300000' },
+                { label: 'PRICE ($) *', key: 'price', placeholder: '210000' },
+                { label: 'ORIGINAL PRICE ($)', key: 'originalPrice', placeholder: '300000' },
                 { label: 'STOCK QTY', key: 'stock', placeholder: '10' },
                 { label: 'SKU', key: 'sku', placeholder: 'GR-EE-001' },
               ].map(({ label, key, placeholder }) => (

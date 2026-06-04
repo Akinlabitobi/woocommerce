@@ -97,7 +97,7 @@ const AdminOrdersPage: FC = () => {
                         <p className="text-sm font-medium text-gray-900">{order.customer?.name}</p>
                         <p className="text-xs text-gray-500">{order.email}</p>
                       </td>
-                      <td className="p-4 font-semibold text-sm">₦{order.total?.toLocaleString()}</td>
+                      <td className="p-4 font-semibold text-sm">${order.total?.toLocaleString()}</td>
                       <td className="p-4">
                         <select
                           value={order.status}

@@ -53,7 +53,7 @@ const CheckoutPage: FC = () => {
   const [bankDetails, setBankDetails] = useState<any>(null)
 
   const subtotal = calculateTotal()
-  const shippingCost = subtotal >= 50000 ? 0 : 2500
+  const shippingCost = subtotal >= 100 ? 0 : 10
   const tax = 0
   const total = subtotal + shippingCost + tax - couponDiscount
 
@@ -74,7 +74,7 @@ const CheckoutPage: FC = () => {
       const data = await res.json()
       if (data.success) {
         setCouponDiscount(data.data.discount)
-        setCouponMsg(`Coupon applied! You save ₦${data.data.discount.toLocaleString()}`)
+        setCouponMsg(`Coupon applied! You save $${data.data.discount.toLocaleString()}`)
       } else {
         setCouponMsg(data.error)
         setCouponDiscount(0)
@@ -204,7 +204,7 @@ const CheckoutPage: FC = () => {
               <p className="text-gray-600 mb-1"><span className="font-semibold">Bank:</span> {bankDetails.bankDetails.bankName}</p>
               <p className="text-gray-600 mb-1"><span className="font-semibold">Account Name:</span> {bankDetails.bankDetails.accountName}</p>
               <p className="text-gray-600 mb-1"><span className="font-semibold">Account Number:</span> {bankDetails.bankDetails.accountNumber}</p>
-              <p className="text-gray-600 mb-4"><span className="font-semibold">Amount:</span> ₦{bankDetails.amount?.toLocaleString()}</p>
+              <p className="text-gray-600 mb-4"><span className="font-semibold">Amount:</span> ${bankDetails.amount?.toLocaleString()}</p>
               <p className="text-sm text-gray-500">Use <strong>{bankDetails.reference}</strong> as your payment reference.</p>
             </div>
             <Link href="/account" className="px-8 py-3 bg-luxury-dark text-white font-bold rounded-lg hover:bg-gray-800 transition-all inline-block">

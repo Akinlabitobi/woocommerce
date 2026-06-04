@@ -77,7 +77,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse, payload: JwtPa
       }
     }
 
-    const shippingCost = subtotal >= 50000 ? 0 : 2500
+    const shippingCost = subtotal >= 100 ? 0 : 10
     const tax = 0
     const total = subtotal + shippingCost + tax - discount
 

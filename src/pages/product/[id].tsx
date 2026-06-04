@@ -316,7 +316,7 @@ const ProductDetailPage: React.FC = () => {
                 <svg className="w-4 h-4 text-gray-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M5 13l4 4L19 7" />
                 </svg>
-                <p className="text-xs text-gray-600">Free shipping on orders over ₦50,000</p>
+                <p className="text-xs text-gray-600">Free shipping on orders over $100</p>
               </div>
               <div className="flex items-start gap-3">
                 <svg className="w-4 h-4 text-gray-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

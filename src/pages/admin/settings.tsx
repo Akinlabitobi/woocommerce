@@ -96,7 +96,7 @@ const AdminSettingsPage: FC = () => {
             <h2 className="text-xs font-bold tracking-widest text-black mb-6">SHIPPING & PRICING</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
-                <label className="block text-xs font-bold tracking-widest text-gray-600 mb-2">FREE SHIPPING THRESHOLD (₦)</label>
+                <label className="block text-xs font-bold tracking-widest text-gray-600 mb-2">FREE SHIPPING THRESHOLD ($)</label>
                 <input
                   type="number"
                   value={settings.freeShippingThreshold}
@@ -105,7 +105,7 @@ const AdminSettingsPage: FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold tracking-widest text-gray-600 mb-2">SHIPPING COST (₦)</label>
+                <label className="block text-xs font-bold tracking-widest text-gray-600 mb-2">SHIPPING COST ($)</label>
                 <input
                   type="number"
                   value={settings.shippingCost}

@@ -204,7 +204,7 @@ export default function Home() {
       {/* Marquee Strip */}
       <div className="bg-black text-white py-3 overflow-hidden">
         <div className="flex whitespace-nowrap" style={{ animation: 'marquee 20s linear infinite' }}>
-          {Array(4).fill(['GILDED REIGN', 'PROM & EVENING WEAR', 'CUSTOM MEASUREMENTS', 'BRIDAL COLLECTION', 'FREE SHIPPING OVER ₦50K', 'NEW ARRIVALS']).flat().map((text, i) => (
+          {Array(4).fill(['GILDED REIGN', 'PROM & EVENING WEAR', 'CUSTOM MEASUREMENTS', 'BRIDAL COLLECTION', 'FREE SHIPPING OVER $100', 'NEW ARRIVALS']).flat().map((text, i) => (
             <span key={i} className="text-xs tracking-[0.3em] font-light mx-8">
               {text} <span className="mx-6 opacity-30">•</span>
             </span>

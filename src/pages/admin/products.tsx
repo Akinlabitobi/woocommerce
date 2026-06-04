@@ -97,9 +97,9 @@ const AdminProductsPage: FC = () => {
                       </td>
                       <td className="p-4 text-sm text-gray-600">{product.category?.name}</td>
                       <td className="p-4">
-                        <p className="font-semibold text-sm">₦{product.price?.toLocaleString()}</p>
+                        <p className="font-semibold text-sm">${product.price?.toLocaleString()}</p>
                         {product.originalPrice && (
-                          <p className="text-xs text-gray-500 line-through">₦{product.originalPrice?.toLocaleString()}</p>
+                          <p className="text-xs text-gray-500 line-through">${product.originalPrice?.toLocaleString()}</p>
                         )}
                       </td>
                       <td className="p-4">

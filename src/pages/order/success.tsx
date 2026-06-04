@@ -162,12 +162,12 @@ const OrderSuccessPage: FC = () => {
                     <p className="font-medium text-gray-900">{item.product?.name || 'Item'}</p>
                     <p className="text-xs text-gray-500">{[item.size, item.color, `Qty: ${item.quantity}`].filter(Boolean).join(' · ')}</p>
                   </div>
-                  <span className="font-bold text-gray-900 ml-4">₦{item.totalPrice?.toLocaleString()}</span>
+                  <span className="font-bold text-gray-900 ml-4">${item.totalPrice?.toLocaleString()}</span>
                 </div>
               ))}
               <div className="border-t border-gray-100 pt-3 flex justify-between font-bold text-luxury-dark">
                 <span>Total Paid</span>
-                <span>₦{orderDetail.total?.toLocaleString()}</span>
+                <span>${orderDetail.total?.toLocaleString()}</span>
               </div>
             </div>
           </div>
